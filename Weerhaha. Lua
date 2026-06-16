@@ -1,0 +1,153 @@
+-- [[ WEERHAHA EMPIRE // ALL MORPHS & MM2 EDITION ]] --
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "WeerhahaEmpire"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+-- اللوحة الرئيسية
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 580, 0, 420)
+Main.Position = UDim2.new(0.5, -290, 0.5, -210) 
+Main.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+Main.Active = true
+Main.Draggable = true
+Main.Visible = false 
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+
+-- Background
+local Background = Instance.new("ImageLabel", Main)
+Background.Size = UDim2.new(1, 0, 1, 0)
+Background.Image = "rbxassetid://18635839794" 
+Background.ScaleType = Enum.ScaleType.Crop
+Background.ZIndex = 0
+Instance.new("UICorner", Background).CornerRadius = UDim.new(0, 10)
+
+-- Toggle Button
+local ToggleBtn = Instance.new("ImageButton", ScreenGui)
+ToggleBtn.Size = UDim2.new(0, 60, 0, 60)
+ToggleBtn.Position = UDim2.new(0.05, 0, 0.2, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+ToggleBtn.Image = "rbxassetid://18635839794" 
+ToggleBtn.Draggable = true 
+ToggleBtn.Active = true
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
+local Stroke = Instance.new("UIStroke", ToggleBtn)
+Stroke.Color = Color3.fromRGB(255, 0, 0)
+Stroke.Thickness = 2
+ToggleBtn.MouseButton1Click:Connect(function() Main.Visible = not Main.Visible end)
+
+-- Sidebar
+local Sidebar = Instance.new("Frame", Main)
+Sidebar.Size = UDim2.new(0, 150, 1, 0)
+Sidebar.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+Sidebar.BackgroundTransparency = 0.3
+Sidebar.ZIndex = 2
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 10)
+
+-- Search Bar
+local SearchBar = Instance.new("TextBox", Main)
+SearchBar.Size = UDim2.new(1, -210, 0, 30)
+SearchBar.Position = UDim2.new(0, 165, 0, 10)
+SearchBar.PlaceholderText = "🔍 بحث عن تحول أو سكربت..."
+SearchBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SearchBar.BackgroundTransparency = 0.9
+SearchBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+SearchBar.ZIndex = 4
+Instance.new("UICorner", SearchBar).CornerRadius = UDim.new(0, 5)
+
+-- Container
+local Container = Instance.new("Frame", Main)
+Container.Size = UDim2.new(1, -165, 1, -60)
+Container.Position = UDim2.new(0, 155, 0, 50)
+Container.BackgroundTransparency = 1
+
+local pages = {}
+local allButtons = {}
+local currentTab = nil
+
+local function CreateTab(name, yPos)
+    local Page = Instance.new("ScrollingFrame", Container)
+    Page.Size = UDim2.new(1, 0, 1, 0)
+    Page.BackgroundTransparency = 1
+    Page.Visible = false
+    Page.ScrollBarThickness = 4
+    local grid = Instance.new("UIGridLayout", Page)
+    grid.CellSize = UDim2.new(0, 195, 0, 35)
+    grid.CellPadding = UDim2.new(0, 10, 0, 10)
+    grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() Page.CanvasSize = UDim2.new(0, 0, 0, grid.AbsoluteContentSize.Y + 10) end)
+    pages[name] = Page
+    
+    local TabBtn = Instance.new("TextButton", Sidebar)
+    TabBtn.Size = UDim2.new(0.9, 0, 0, 40)
+    TabBtn.Position = UDim2.new(0.05, 0, 0, yPos)
+    TabBtn.Text = name
+    TabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    TabBtn.MouseButton1Click:Connect(function()
+        if currentTab then pages[currentTab].Visible = false end
+        currentTab = name
+        Page.Visible = true
+    end)
+    if currentTab == nil then currentTab = name; Page.Visible = true end
+end
+
+local function AddButton(tab, text, func)
+    local b = Instance.new("TextButton", pages[tab])
+    b.Text = text
+    b.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 5)
+    b.MouseButton1Click:Connect(function() pcall(func) end)
+    table.insert(allButtons, {Button = b, Text = text:lower()})
+end
+
+SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
+    local s = SearchBar.Text:lower()
+    for _, item in pairs(allButtons) do
+        item.Button.Visible = (s == "" or string.find(item.Text, s))
+    end
+end)
+
+CreateTab("😈 التحولات", 20)
+CreateTab("👾 وحوش VIA", 70)
+CreateTab("🔓 MM2 & أدوات", 120)
+CreateTab("⚙️ اللاعب", 170)
+
+-- إضافة كل التحولات
+AddButton("😈 التحولات", "💀 Goner", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Goner-FE-7164"))() end)
+AddButton("😈 التحولات", "🐲 Sin Dragon", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/gitezgitgit/Sin-Dragon/refs/heads/main/Sin%20Dragon.lua.txt"))() end)
+AddButton("😈 التحولات", "⚡ Sonic EXE", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-FE-R15-Sonic-exe-63788"))() end)
+AddButton("😈 التحولات", "💥 KJ Morph", function() loadstring(game:HttpGet("https://pastebin.com/raw/GCBxsqRs"))() end)
+AddButton("😈 التحولات", "🌌 Void Monster", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Void-Monster-FE-6156"))() end)
+AddButton("😈 التحولات", "💥 Dropkick", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-THE-REAL-dropkick-177199"))() end)
+AddButton("😈 التحولات", "⚡ Wally West", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Wally-West-227899"))() end)
+AddButton("😈 التحولات", "👑 Sukuna", function() loadstring(game:HttpGet("https://pastebin.com/raw/GCBxsqRs"))() end)
+AddButton("😈 التحولات", "👁️ Gojo", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Ender"))() end)
+AddButton("😈 التحولات", "😈 1x1x1x1 Lord", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-1x1x1x1-lord-by-White-Hat-71150"))() end)
+AddButton("😈 التحولات", "👤 John Doe", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-John-Doe-FE-88124"))() end)
+AddButton("😈 التحولات", "💀 Voodoo Spirit", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Voodoo-Doll-FE-7712"))() end)
+AddButton("😈 التحولات", "🌑 The Black", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-The-Black-Entity-FE"))() end)
+AddButton("😈 التحولات", "✨ Star Glitcher V2", function() loadstring(game:HttpGet("https://gist.githubusercontent.com/Onlyscripts1/1cc4b9a330418f0a5b3629037b78749b/raw/90b59b34aa51059f28876a56a4eb311cb482056f/Star%2520Glitcher%2520V2%2520Remake"))() end)
+AddButton("😈 التحولات", "🔮 Ender Morph", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/ian49972/SCRIPTS/refs/heads/main/Ender"))() end)
+
+-- وحوش VIA
+AddButton("👾 وحوش VIA", "👾 Via Pack Full", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Via-Monsters-Pack-All-in-One"))() end)
+AddButton("👾 وحوش VIA", "🤡 Pennywise", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Pennywise-Morph-FE"))() end)
+
+-- MM2 & أدوات
+AddButton("🔓 MM2 & أدوات", "⚔️ MM2 Vynixius", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/Vynixius/Vynixius-UI-Library/main/VynixiusMM2.lua"))() end)
+AddButton("🔓 MM2 & أدوات", "💰 MM2 AutoFarm", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/GamerScripter/MM2-Autofarm/main/Script.lua"))() end)
+AddButton("🔓 MM2 & أدوات", "🔥 MM2 Eclipse", function() loadstring(game:HttpGet("https://raw.githubusercontent.com/Exunys/Eclipse-Hub/main/Eclipse%20Hub.lua"))() end)
+
+-- اللاعب
+AddButton("⚙️ اللاعب", "🚀 Fly V1", function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-flight-of-the-Invincible-59729"))() end)
+AddButton("⚙️ اللاعب", "⚡ Speed", function() game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 100 end)
+AddButton("⚙️ اللاعب", "🌌 Gravity Off", function() workspace.Gravity = 30 end)
+
+local CloseBtn = Instance.new("TextButton", Main)
+CloseBtn.Text = "X"
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)@
